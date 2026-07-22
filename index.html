@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Hustle Premium - Pro Community</title>
+    
+    <!-- Monetag SDK -->
+    <script src='//libtl.com/sdk.js' data-zone='11279409' data-sdk='show_11279409'></script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', 'Segoe UI', sans-serif; }
+        body { background-color: #0b0f19; color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; overflow-x: hidden; }
+        
+        /* --- APP LAUNCH SPLASH ANIMATION --- */
+        #launch-splash {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #0b0f19;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .splash-logo {
+            font-size: 2.8rem; font-weight: 800; text-align: center;
+            background: linear-gradient(45deg, #f43f5e, #eab308);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: splashPop 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            letter-spacing: 1px;
+        }
+        .splash-sub {
+            color: #94a3b8; margin-top: 8px; font-size: 0.9rem; letter-spacing: 2px;
+            opacity: 0;
+            animation: fadeInSub 0.8s ease 0.4s forwards;
+        }
+        @keyframes splashPop {
+            0% { transform: scale(0.3); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes fadeInSub {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- PREMIUM INTRO / WELCOME MODAL --- */
+        #intro-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #0b0f19;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease;
+            padding: 20px;
+            display: none;
+        }
+        .intro-logo {
+            font-size: 2.3rem; font-weight: 800; text-align: center;
+            background: linear-gradient(45deg, #f43f5e, #eab308);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .container { 
+            width: 100%; max-width: 430px; 
+            background: #131c31; 
+            padding: 20px; 
+            border-radius: 24px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6); 
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            margin-bottom: 90px;
+            display: none;
+            animation: fadeInUp 0.6s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- HEADER & POINTS --- */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .user-profile-preview { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .avatar-preview { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #f43f5e; object-fit: cover; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .logo-text { font-weight: 800; font-size: 1.1rem; background: linear-gradient(to right, #f43f5e, #eab308); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .header-right { display: flex; gap: 8px; align-items: center; }
+        .music-toggle-btn {
+            background: #1e293b; border: 1px solid rgba(255,255,255,0.1);
+            color: #f43f5e; padding: 6px 10px; border-radius: 50px;
+            font-size: 0.75rem; font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+        .music-toggle-btn:hover { background: #334155; }
+
+        .balance-box { 
+            background: linear-gradient(135deg, #f43f5e, #e11d48); 
+            padding: 6px 12px; border-radius: 50px; 
+            font-weight: bold; font-size: 0.85rem; 
+            box-shadow: 0 4px 15px rgba(244, 63, 94, 0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+        }
+
+        /* --- BOTTOM NAV TABS --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 430px;
+            background: rgba(19, 28, 49, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex; justify-content: space-around;
+            padding: 10px 2px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px 20px 0 0;
+            z-index: 1000;
+        }
+        .tab-btn { 
+            background: none; border: none; color: #64748b; 
+            display: flex; flex-direction: column; align-items: center;
+            font-weight: 600; font-size: 0.65rem; cursor: pointer; transition: 0.3s;
+            flex: 1;
+        }
+        .tab-btn .icon { font-size: 1.1rem; margin-bottom: 2px; transition: 0.2s; }
+        .tab-btn.active { color: #f43f5e; text-shadow: 0 0 10px rgba(244,63,94,0.4); }
+        .tab-btn.active .icon { transform: translateY(-3px); }
+
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        /* --- CARDS & INPUTS --- */
+        .card { 
+            background: #0b0f19; padding: 20px; border-radius: 18px; 
+            text-align: center; margin-bottom: 15px; 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+        h3 { margin-bottom: 15px; color: #f43f5e; font-size: 1.2rem; letter-spacing: 0.5px; }
+        .math-box { font-size: 2rem; font-weight: 800; margin: 15px 0; color: #f8fafc; text-shadow: 0 0 15px rgba(248, 250, 252, 0.3); }
+        
+        input[type="number"], input[type="text"], select { 
+            width: 100%; padding: 12px; border-radius: 12px; 
+            border: 2px solid #1e293b; background: #131c31; 
+            color: #fff; font-size: 1rem; text-align: center; 
+            margin-bottom: 12px; outline: none; transition: 0.3s;
+        }
+        input:focus, select:focus { border-color: #f43f5e; box-shadow: 0 0 10px rgba(244, 63, 94, 0.3); }
+        
+        .btn { 
+            width: 100%; padding: 12px; 
+            background: linear-gradient(135deg, #22c55e, #15803d); 
+            border: none; border-radius: 12px; 
+            color: white; font-size: 1rem; font-weight: bold; 
+            cursor: pointer; transition: 0.2s; 
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+            margin-bottom: 8px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(34, 197, 94, 0.5); }
+        .btn-red { background: linear-gradient(135deg, #f43f5e, #e11d48); box-shadow: 0 4px 15px rgba(244, 63, 94, 0.3); }
+        .btn-red:hover { box-shadow: 0 6px 20px rgba(244, 63, 94, 0.5); }
+        
+        .stat-text { font-size: 0.85rem; color: #94a3b8; margin: 6px 0; font-weight: 500; }
+        .alert { padding: 10px; border-radius: 10px; margin-bottom: 12px; text-align: center; font-size: 0.85rem; display: none; font-weight: bold; }
+        .alert.success { background: rgba(20, 83, 45, 0.8); color: #4ade80; display: block; border: 1px solid #22c55e; }
+        .alert.error { background: rgba(127, 29, 29, 0.8); color: #f87171; display: block; border: 1px solid #ef4444; }
+
+        .leaderboard-list { max-height: 220px; overflow-y: auto; text-align: left; margin-top: 10px; }
+        .leader-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+        .leader-user-info { display: flex; align-items: center; gap: 8px; }
+        .list-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #1e293b; }
+
+        .withdraw-history { background: #0b0f19; border-radius: 12px; padding: 12px; margin-top: 10px; border-left: 4px solid #eab308; text-align: left;}
+        .status-badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 0.75rem; }
+        .status-pending { background: #854d0e; color: #fef08a; }
+        .status-approved { background: #166534; color: #bbf7d0; }
+
+        /* --- AVATAR & GALLERY UPLOAD --- */
+        .avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+        .avatar-option { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #1e293b; cursor: pointer; object-fit: cover; transition: 0.2s; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        .avatar-option.selected { border-color: #22c55e; transform: scale(1.1); box-shadow: 0 0 10px rgba(34,197,94,0.5); }
+        .file-upload-label { display: block; background: #1e293b; border: 2px dashed rgba(255,255,255,0.2); padding: 10px; border-radius: 10px; cursor: pointer; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 12px; transition: 0.2s; }
+        .file-upload-label:hover { border-color: #f43f5e; color: #f43f5e; }
+
+        /* --- LIVE CHAT STYLES --- */
+        .chat-box { height: 250px; background: #0b0f19; border-radius: 12px; border: 1px solid #1e293b; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; text-align: left; }
+        .chat-msg { background: #131c31; padding: 8px 10px; border-radius: 10px; font-size: 0.8rem; border-left: 3px solid #f43f5e; }
+        .chat-msg .chat-user { font-weight: bold; color: #f43f5e; margin-bottom: 2px; display: flex; align-items: center; gap: 5px; }
+        .chat-msg .chat-text { color: #cbd5e1; word-break: break-all; }
+        .chat-input-area { display: flex; gap: 5px; }
+    </style>
+</head>
+<body onclick="initAudioOnInteraction()">
+
+<!-- App Launch Splash Animation Screen -->
+<div id="launch-splash">
+    <div class="splash-logo">MATH HUSTLE</div>
+    <div class="splash-sub">PRO COMMUNITY EDITION 🚀</div>
+</div>
+
+<!-- First Time Welcome / Profile Setup Modal -->
+<div id="intro-screen">
+    <div class="intro-logo">MATH HUSTLE</div>
+    <div style="color: #94a3b8; margin-bottom: 15px; font-size: 0.85rem; letter-spacing: 1px;">WELCOME TO COMMUNITY EDITION 🚀</div>
+    
+    <div class="card" style="width: 100%; max-width: 380px; margin-bottom: 0;">
+        <h3 style="font-size: 1.1rem;">Setup Your Profile</h3>
+        <input type="text" id="welcome-name-input" placeholder="Enter Your Nickname" oninput="playInputSound()">
+        
+        <p style="font-size: 0.75rem; color: #94a3b8; text-align: left; margin-bottom: 5px;">Choose Avatar or Upload from Gallery:</p>
+        <div class="avatar-grid" id="welcome-avatar-grid"></div>
+        
+        <label class="file-upload-label">
+            📁 Upload Picture from Gallery
+            <input type="file" id="gallery-file-input" accept="image/*" style="display: none;" onchange="handleGalleryUpload(event)">
+        </label>
+
+        <button class="btn" onclick="playButtonClick(); completeInitialSetup();">Start Earning 🎋</button>
+    </div>
+</div>
+
+<!-- Background Audio Song -->
+<audio id="bg-song" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" type="audio/mp3">
+</audio>
+
+<div class="container" id="main-container">
+    <div class="header">
+        <div class="user-profile-preview" onclick="switchTab('profile')">
+            <div id="header-avatar-container">
+                <img id="header-avatar-img" class="avatar-preview" src="" alt="Avatar" style="display:none;">
+                <div id="header-avatar-emoji" class="avatar-preview" style="display:flex;">🦁</div>
+            </div>
+            <div>
+                <div class="logo-text" id="header-username">Math Hustle</div>
+                <div style="font-size: 0.7rem; color: #64748b;">Tap to edit profile</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="music-toggle-btn" id="music-btn" onclick="toggleBackgroundSong()">🎵 Beat: OFF</button>
+            <div class="balance-box" onclick="playEnjoySound()">🎋 <span id="user-points">0</span> Bamboo</div>
+        </div>
+    </div>
+
+    <div id="msg-box" class="alert"></div>
+
+    <!-- Page: Math -->
+    <div id="page-math" class="page active">
+        <div class="card">
+            <div class="stat-text">Bamboo Earned Today: <span id="math-pts-earned" style="color: #22c55e;">0</span>/4750 Bamboo</div>
+            <div class="stat-text">Streak to Ad (Every 3 Math): <span id="ad-streak" style="color: #f43f5e;">0</span>/3</div>
+            <div class="math-box" id="question">0 + 0 = ?</div>
+            <input type="number" id="math-answer" placeholder="Your Answer" oninput="playInputSound()">
+            <button class="btn" onclick="playButtonClick(); checkAnswer();">Submit Answer (+5 Bamboo)</button>
+        </div>
+    </div>
+
+    <!-- Page: Lucky Spin -->
+    <div id="page-spin" class="page">
+        <div class="card">
+            <h3>🎡 Lucky Spin Wheel</h3>
+            <p style="margin-bottom: 12px; font-size:0.85rem; color:#94a3b8;">Spin daily to win free bamboo instantly!</p>
+            <div class="math-box" style="font-size: 3rem; margin: 10px 0;">🎁</div>
+            <div class="stat-text" style="margin-bottom: 15px;">Status: <span id="spin-status" style="color: #22c55e; font-weight: bold;">Free Spin Available</span></div>
+            <button class="btn btn-red" onclick="playButtonClick(); handleLuckySpin();">Spin Now (+10 Bamboo)</button>
+        </div>
+    </div>
+
+    <!-- Page: Chat (Live Global Chat) -->
+    <div id="page-chat" class="page">
+        <div class="card" style="padding: 12px;">
+            <h3>💬 Live Community Chat</h3>
+            <div class="chat-box" id="chat-messages-container">
+                <p style="text-align:center; color:#64748b; font-size:0.8rem; margin:auto;">Loading live chats...</p>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Type message..." style="margin-bottom:0;" oninput="playInputSound()">
+                <button class="btn" style="width: 80px; margin-bottom:0; padding: 10px;" onclick="playButtonClick(); sendChatMessage();">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page: Bonus & Timed Ads -->
+    <div id="page-bonus" class="page">
+        <div class="card">
+            <h3>Daily Bonus</h3>
+            <p style="margin-bottom: 12px; font-size:0.85rem; color:#94a3b8;">Claim bonus reward instantly once every 24 hours.</p>
+            <button class="btn btn-red" onclick="playButtonClick(); claimDailyBonus();">Claim Daily Bonus (+150 Bamboo)</button>
+        </div>
+        <div class="card">
+            <h3>Timed Video Ads (Every 2 Mins)</h3>
+            <div class="stat-text" style="margin-bottom: 5px;">Ads Watched Today: <span id="timed-ad-count" style="color: #f43f5e;">0</span>/5</div>
+            <div class="stat-text" style="margin-bottom: 12px;" id="ad-timer-text">Status: Ready to Watch</div>
+            <button class="btn btn-red" onclick="playButtonClick(); watchTimedAd();">Watch Timed Ad (+20 Bamboo)</button>
+        </div>
+    </div>
+
+    <!-- Page: Refer -->
+    <div id="page-refer" class="page">
+        <div class="card">
+            <h3>Invite & Earn</h3>
+            <p style="margin-bottom: 12px; font-size:0.85rem; color:#94a3b8;">Earn <span style="color:#22c55e; font-weight:bold;">+100 Bamboo</span> for every user who joins through your link!</p>
+            <div class="stat-text" style="margin-bottom: 12px; font-size: 1rem;">Total Referred: <span id="refer-count" style="color:#f43f5e; font-weight:bold;">0</span></div>
+            <button class="btn btn-red" onclick="playButtonClick(); copyReferLink();">Copy Referral Link</button>
+        </div>
+    </div>
+
+    <!-- Page: Leaderboard -->
+    <div id="page-leaderboard" class="page">
+        <div class="card">
+            <h3>🏆 Top Bamboo Collectors</h3>
+            <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;">See who is leading the ranks!</p>
+            <div class="leaderboard-list" id="leaderboard-container">
+                <p style="text-align:center; color:#64748b; font-size:0.85rem;">Loading leaderboard...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page: History (Dedicated History Tab) -->
+    <div id="page-history" class="page">
+        <div class="card">
+            <h3>📜 Withdraw History</h3>
+            <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">Track your previous redemption requests:</p>
+            
+            <div id="history-box" class="withdraw-history" style="display:none;">
+                <p style="font-size:0.85rem; font-weight:bold; color:#f43f5e;">User Name: <span id="history-name" style="color:#f8fafc;"></span></p>
+                <p style="font-size:0.8rem; color:#cbd5e1; margin-top:4px;">Binance ID/Email: <span id="history-id"></span></p>
+                <p style="font-size:0.8rem; color:#cbd5e1;">Tier: <span id="history-type"></span></p>
+                <p style="font-size:0.8rem; color:#cbd5e1;">Amount: <span id="history-amount" style="color:#22c55e; font-weight:bold;"></span></p>
+                <p style="font-size:0.8rem; color:#cbd5e1;">Date & Time: <span id="history-time" style="color:#eab308;"></span></p>
+                <p style="font-size:0.8rem; color:#cbd5e1; margin-top:4px;">Status: <span id="history-status" class="status-badge">Pending</span></p>
+            </div>
+            <div id="no-history-msg" style="color: #64748b; font-size: 0.85rem; padding: 20px 0;">No withdrawal requests found.</div>
+        </div>
+    </div>
+
+    <!-- Page: Profile Settings (Avatar & Name Setup) -->
+    <div id="page-profile" class="page">
+        <div class="card">
+            <h3>👤 Profile & Avatar</h3>
+            <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">Update your display name and picture:</p>
+            <input type="text" id="profile-name-input" placeholder="Enter Your Name" oninput="playInputSound()">
+            
+            <div class="avatar-grid" id="profile-avatar-grid"></div>
+            
+            <label class="file-upload-label">
+                📁 Change from Gallery
+                <input type="file" id="profile-file-input" accept="image/*" style="display: none;" onchange="handleGalleryUploadProfile(event)">
+            </label>
+
+            <button class="btn" onclick="playButtonClick(); saveProfileSettings();">Save Profile</button>
+        </div>
+    </div>
+
+    <!-- Page: Withdraw (Redeem) -->
+    <div id="page-withdraw" class="page">
+        <div class="card">
+            <h3>Redeem Rewards</h3>
+            <p style="margin-bottom: 12px; font-size:0.8rem; color:#94a3b8;">Select your preferred tier based on bamboo:</p>
+            
+            <select id="withdraw-tier" onchange="playInputSound()">
+                <option value="50000">50,000 Bamboo ($3 USDT)</option>
+                <option value="100000">1,00,000 Bamboo ($9 USDT)</option>
+                <option value="500000">5,00,000 Bamboo ($40 USDT)</option>
+                <option value="1000000">10,00,000 Bamboo ($80 USDT)</option>
+            </select>
+            
+            <input type="text" id="wallet-address" placeholder="Enter Binance Pay ID or Email" oninput="playInputSound()">
+            <button class="btn" onclick="playButtonClick(); requestWithdraw();">Submit Request</button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="bottom-nav">
+        <button class="tab-btn active" onclick="playPageFlip(); switchTab('math');">
+            <span class="icon">🧮</span><span>Math</span>
+        </button>
+        <button class="tab-btn" onclick="playPageFlip(); switchTab('spin');">
+            <span class="icon">🎡</span><span>Spin</span>
+        </button>
+        <button class="tab-btn" onclick="playPageFlip(); switchTab('chat');">
+            <span class="icon">💬</span><span>Chat</span>
+        </button>
+        <button class="tab-btn" onclick="playPageFlip(); switchTab('bonus');">
+            <span class="icon">🎁</span><span>Bonus</span>
+        </button>
+        <button class="tab-btn" onclick="playPageFlip(); switchTab('history');">
+            <span class="icon">📜</span><span>History</span>
+        </button>
+        <button class="tab-btn" onclick="playPageFlip(); switchTab('withdraw');">
+            <span class="icon">👑</span><span>Redeem</span>
+        </button>
+    </div>
+</div>
+
+<script>
+    const BOT_USERNAME = "MathHustle_bot"; 
+    const FIREBASE_DB_URL = "https://math-hustle-default-rtdb.firebaseio.com"; 
+
+    const availableAvatars = ["🦁", "🐯", "🤖", "🚀", "👑", "🦊", "⚡", "💎"];
+
+    let points = localStorage.getItem('pts') ? parseInt(localStorage.getItem('pts')) : 0;
+    let streak = localStorage.getItem('streakCount') ? parseInt(localStorage.getItem('streakCount')) : 0;
+    let totalRefers = localStorage.getItem('refCount') ? parseInt(localStorage.getItem('refCount')) : 0;
+    let dailyMathPoints = localStorage.getItem('dailyMathPts') ? parseInt(localStorage.getItem('dailyMathPts')) : 0;
+    
+    let lastSpinDate = localStorage.getItem('last_spin_date') || "";
+    let timedAdsWatched = localStorage.getItem('timed_ads_watched') ? parseInt(localStorage.getItem('timed_ads_watched')) : 0;
+    let lastTimedAdTime = localStorage.getItem('last_timed_ad_time') ? parseInt(localStorage.getItem('last_timed_ad_time')) : 0;
+    const adCooldownDuration = 2 * 60 * 1000;
+
+    let userName = localStorage.getItem('user_custom_name') || "";
+    let userAvatar = localStorage.getItem('user_custom_avatar') || "🦁";
+    let isImageAvatar = localStorage.getItem('user_is_img_avatar') === 'true';
+
+    let userId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || localStorage.getItem('app_user_id');
+    if (!userId) {
+        userId = Math.floor(100000 + Math.random() * 900000);
+        localStorage.setItem('app_user_id', userId);
+    }
+
+    let audioCtx = null;
+    let isSongPlaying = false;
+
+    function initAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function initAudioOnInteraction() {
+        initAudio();
+    }
+
+    // Splash Launch Sound Effect (Immediate Trigger)
+    function playLaunchSound() {
+        initAudio();
+        try {
+            let now = audioCtx.currentTime;
+            [300, 500, 800, 1200].forEach((freq, index) => {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + index * 0.08);
+                gain.gain.setValueAtTime(0.2, now + index * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.08 + 0.15);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now + index * 0.08); osc.stop(now + index * 0.08 + 0.15);
+            });
+        } catch(e) {}
+    }
+
+    function toggleBackgroundSong() {
+        initAudio();
+        let bgSong = document.getElementById('bg-song');
+        let btn = document.getElementById('music-btn');
+        isSongPlaying = !isSongPlaying;
+        if (isSongPlaying) {
+            bgSong.play().then(() => {
+                btn.innerText = "🎵 Beat: ON";
+                btn.style.background = "#f43f5e";
+            }).catch(e => { isSongPlaying = false; });
+        } else {
+            bgSong.pause();
+            btn.innerText = "🎵 Beat: OFF";
+            btn.style.background = "#1e293b";
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        setupAvatarPickers();
+        checkSpinStatusUI();
+        checkTimedAdTimerUI();
+        
+        // Play Launch Sound immediately on load with slight safety timeout
+        setTimeout(() => {
+            playLaunchSound();
+        }, 50);
+
+        // Splash Animation Timing & App Launch Handling
+        setTimeout(() => {
+            let splash = document.getElementById('launch-splash');
+            splash.style.opacity = '0';
+            setTimeout(() => {
+                splash.style.display = 'none';
+                
+                if (!userName || !localStorage.getItem('app_setup_done')) {
+                    document.getElementById('intro-screen').style.display = 'flex';
+                    document.getElementById('main-container').style.display = 'none';
+                } else {
+                    document.getElementById('intro-screen').style.display = 'none';
+                    document.getElementById('main-container').style.display = 'block';
+                    checkReferralOnStart();
+                }
+            }, 600);
+        }, 1400);
+
+        updateUI();
+        generateMath();
+    });
+
+    function setupAvatarPickers() {
+        let grids = [document.getElementById('welcome-avatar-grid'), document.getElementById('profile-avatar-grid')];
+        grids.forEach(grid => {
+            if(!grid) return;
+            let html = '';
+            availableAvatars.forEach(av => {
+                let selectedClass = (!isImageAvatar && av === userAvatar) ? 'selected' : '';
+                html += `<div class="avatar-option ${selectedClass}" onclick="selectEmojiAvatar('${av}')">${av}</div>`;
+            });
+            grid.innerHTML = html;
+        });
+        if(userName) document.getElementById('welcome-name-input').value = userName;
+        if(userName) document.getElementById('profile-name-input').value = userName;
+    }
+
+    function selectEmojiAvatar(av) {
+        playInputSound();
+        userAvatar = av;
+        isImageAvatar = false;
+        setupAvatarPickers();
+    }
+
+    function handleGalleryUpload(event) {
+        let file = event.target.files[0];
+        if (file) {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                userAvatar = e.target.result;
+                isImageAvatar = true;
+                playEnjoySound();
+                alert("Picture uploaded successfully from gallery!");
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function handleGalleryUploadProfile(event) {
+        let file = event.target.files[0];
+        if (file) {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                userAvatar = e.target.result;
+                isImageAvatar = true;
+                playEnjoySound();
+                showMsg('success', 'Picture loaded from gallery!');
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function completeInitialSetup() {
+        let nameInput = document.getElementById('welcome-name-input').value.trim();
+        if(nameInput === "") {
+            playErrorSound();
+            alert("Please enter your nickname!");
+            return;
+        }
+        userName = nameInput;
+        localStorage.setItem('user_custom_name', userName);
+        localStorage.setItem('user_custom_avatar', userAvatar);
+        localStorage.setItem('user_is_img_avatar', isImageAvatar);
+        localStorage.setItem('app_setup_done', 'true');
+
+        document.getElementById('intro-screen').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('intro-screen').style.display = 'none';
+            document.getElementById('main-container').style.display = 'block';
+            checkReferralOnStart();
+            updateUI();
+            syncUserDataToFirebase();
+        }, 800);
+    }
+
+    function saveProfileSettings() {
+        let nameInput = document.getElementById('profile-name-input').value.trim();
+        if(nameInput !== "") {
+            userName = nameInput;
+            localStorage.setItem('user_custom_name', userName);
+            localStorage.setItem('user_custom_avatar', userAvatar);
+            localStorage.setItem('user_is_img_avatar', isImageAvatar);
+            showMsg('success', 'Profile updated successfully!');
+            updateUI();
+            syncUserDataToFirebase();
+            switchTab('math');
+        } else {
+            playErrorSound();
+            showMsg('error', 'Please enter a valid name.');
+        }
+    }
+
+    function checkReferralOnStart() {
+        const urlParams = new URLSearchParams(window.location.search);
+        let refId = urlParams.get('startapp') || urlParams.get('ref');
+        
+        if (refId && refId !== String(userId) && !localStorage.getItem('referred_processed')) {
+            fetch(`${FIREBASE_DB_URL}/users/${refId}.json`)
+            .then(res => res.json())
+            .then(referrerData => {
+                if(referrerData) {
+                    let refPoints = (referrerData.points || 0) + 100;
+                    let refCount = (referrerData.refCount || 0) + 1;
+                    fetch(`${FIREBASE_DB_URL}/users/${refId}.json`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ points: refPoints, refCount: refCount })
+                    });
+                }
+            });
+            localStorage.setItem('referred_processed', 'true');
+        }
+    }
+
+    function playPageFlip() {
+        initAudio();
+        try {
+            let now = audioCtx.currentTime;
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = 'triangle'; 
+            osc.frequency.setValueAtTime(250, now);
+            osc.frequency.exponentialRampToValueAtTime(900, now + 0.12);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now); osc.stop(now + 0.28);
+        } catch(e) {}
+    }
+
+    function playButtonClick() {
+        initAudio();
+        try {
+            let now = audioCtx.currentTime;
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(600, now);
+            osc.frequency.exponentialRampToValueAtTime(150, now + 0.1);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.start(now); osc.stop(now + 0.1);
+        } catch(e) {}
+    }
+
+    function playInputSound() {
+        initAudio();
+        try {
+            let now = audioCtx.currentTime;
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(900, now);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now); osc.stop(now + 0.06);
+        } catch(e) {}
+    }
+
+    function playEnjoySound() {
+        initAudio();
+        try {
+            let now = audioCtx.currentTime;
+            [350, 700, 1050, 1400].forEach((freq, index) => {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, now + index * 0.06);
+                gain.gain.setValueAtTime(0.15, now + index * 0.06);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.06 + 0.07);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now + index * 0.06); osc.stop(now + index * 0.06 + 0.07);
+            });
+        } catch(e) {}
+    }
+
+    function playErrorSound() {
+        initAudio();
+        try {
+            let now = audioCtx.currentTime;
+            let osc = audioCtx.createOscillator();
+            let mainGain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.linearRampToValueAtTime(60, now + 0.4);
+            mainGain.gain.setValueAtTime(0.35, now);
+            mainGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+            osc.connect(mainGain); mainGain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.4);
+        } catch(e) {}
+    }
+
+    function updateUI() {
+        document.getElementById('user-points').innerText = points;
+        document.getElementById('ad-streak').innerText = streak;
+        document.getElementById('refer-count').innerText = totalRefers;
+        document.getElementById('math-pts-earned').innerText = dailyMathPoints;
+        document.getElementById('header-username').innerText = userName;
+        document.getElementById('timed-ad-count').innerText = timedAdsWatched;
+
+        let imgEl = document.getElementById('header-avatar-img');
+        let emojiEl = document.getElementById('header-avatar-emoji');
+        if (isImageAvatar) {
+            imgEl.src = userAvatar;
+            imgEl.style.display = 'block';
+            emojiEl.style.display = 'none';
+        } else {
+            emojiEl.innerText = userAvatar;
+            emojiEl.style.display = 'flex';
+            imgEl.style.display = 'none';
+        }
+        
+        localStorage.setItem('pts', points);
+        localStorage.setItem('streakCount', streak);
+        localStorage.setItem('refCount', totalRefers);
+        localStorage.setItem('dailyMathPts', dailyMathPoints);
+        localStorage.setItem('timed_ads_watched', timedAdsWatched);
+        localStorage.setItem('last_timed_ad_time', lastTimedAdTime);
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            if(btn.getAttribute('onclick').includes(tabName)) btn.classList.add('active');
+        });
+
+        document.getElementById('page-' + tabName).classList.add('active');
+        hideMsg();
+        
+        if (tabName === 'history') {
+            checkLiveWithdrawStatus();
+        } else if (tabName === 'leaderboard') {
+            loadLeaderboard();
+        } else if (tabName === 'chat') {
+            loadLiveChat();
+        } else if (tabName === 'spin') {
+            checkSpinStatusUI();
+        } else if (tabName === 'bonus') {
+            checkTimedAdTimerUI();
+        }
+    }
+
+    let num1, num2, correctAnswer;
+    function generateMath() {
+        num1 = Math.floor(Math.random() * 15) + 1;
+        num2 = Math.floor(Math.random() * 15) + 1;
+        correctAnswer = num1 + num2;
+        document.getElementById('question').innerText = `${num1} + ${num2} = ?`;
+        document.getElementById('math-answer').value = '';
+    }
+
+    function triggerMonetagAd(callback) {
+        if (typeof show_11279409 === 'function') {
+            show_11279409().then(() => { if(callback) callback(); }).catch(() => { if(callback) callback(); });
+        } else {
+            if(callback) callback();
+        }
+    }
+
+    function checkSpinStatusUI() {
+        let today = new Date().toDateString();
+        let statusEl = document.getElementById('spin-status');
+        if (lastSpinDate === today) {
+            statusEl.innerText = "Already spun today! Come back tomorrow.";
+            statusEl.style.color = "#f87171";
+        } else {
+            statusEl.innerText = "Free Spin Available (+10 Bamboo)";
+            statusEl.style.color = "#22c55e";
+        }
+    }
+
+    function handleLuckySpin() {
+        let today = new Date().toDateString();
+        if (lastSpinDate === today) {
+            playErrorSound();
+            alert("Daily free spin already claimed! Come back tomorrow.");
+            return;
+        }
+
+        triggerMonetagAd(function() {
+            playEnjoySound();
+            points += 10;
+            lastSpinDate = today;
+            localStorage.setItem('last_spin_date', lastSpinDate);
+            showMsg('success', 'Congratulations! You won 10 Bamboo from the spin.');
+            updateUI();
+            checkSpinStatusUI();
+            syncUserDataToFirebase();
+        });
+    }
+
+    function checkTimedAdTimerUI() {
+        let timerTextEl = document.getElementById('ad-timer-text');
+        if (timedAdsWatched >= 5) {
+            timerTextEl.innerText = "Status: Daily 5 Ads Limit Reached!";
+            timerTextEl.style.color = "#f87171";
+            return;
+        }
+
+        if (lastTimedAdTime > 0) {
+            let currentTime = Date.now();
+            let timeDiff = currentTime - lastTimedAdTime;
+            if (timeDiff < adCooldownDuration) {
+                let remainingMs = adCooldownDuration - timeDiff;
+                let remMins = Math.floor(remainingMs / 60000);
+                let remSecs = Math.floor((remainingMs % 60000) / 1000);
+                timerTextEl.innerText = `Cooldown: Wait ${remMins}m ${remSecs}s`;
+                timerTextEl.style.color = "#eab308";
+                return;
+            }
+        }
+        timerTextEl.innerText = "Status: Ready to Watch";
+        timerTextEl.style.color = "#22c55e";
+    }
+
+    function watchTimedAd() {
+        if (timedAdsWatched >= 5) {
+            playErrorSound();
+            showMsg('error', 'Daily limit of 5 ads reached!');
+            return;
+        }
+
+        let currentTime = Date.now();
+        if (lastTimedAdTime > 0) {
+            let timeDiff = currentTime - lastTimedAdTime;
+            if (timeDiff < adCooldownDuration) {
+                let remainingMs = adCooldownDuration - timeDiff;
+                let remMins = Math.floor(remainingMs / 60000);
+                let remSecs = Math.floor((remainingMs % 60000) / 1000);
+                playErrorSound();
+                showMsg('error', `Please wait another ${remMins}m ${remSecs}s.`);
+                return;
+            }
+        }
+
+        triggerMonetagAd(function() {
+            playEnjoySound();
+            points += 20;
+            timedAdsWatched++;
+            lastTimedAdTime = Date.now();
+            showMsg('success', `Ad successfully watched! (${timedAdsWatched}/5)`);
+            updateUI();
+            checkTimedAdTimerUI();
+            syncUserDataToFirebase();
+        });
+    }
+
+    setInterval(() => {
+        if(document.getElementById('page-bonus')?.classList.contains('active')) {
+            checkTimedAdTimerUI();
+        }
+    }, 1000);
+
+    function checkAnswer() {
+        if (dailyMathPoints >= 4750) {
+            playErrorSound();
+            showMsg('error', 'Daily 4,750 Bamboo Limit Reached!');
+            return;
+        }
+        let userAnswer = parseInt(document.getElementById('math-answer').value);
+        if (isNaN(userAnswer)) { playErrorSound(); return; }
+
+        if (userAnswer === correctAnswer) {
+            playEnjoySound();
+            points += 5; dailyMathPoints += 5; streak++;
+            showMsg('success', 'Correct! +5 Bamboo');
+            if (streak >= 3) {
+                streak = 0;
+                triggerMonetagAd();
+            }
+        } else {
+            playErrorSound();
+            showMsg('error', 'Wrong Answer!');
+        }
+        updateUI(); generateMath(); syncUserDataToFirebase();
+    }
+
+    function claimDailyBonus() {
+        let lastBonusTime = localStorage.getItem('last_bonus_claim_time');
+        let currentTime = new Date().getTime();
+        if (lastBonusTime && (currentTime - parseInt(lastBonusTime)) < 86400000) {
+            playErrorSound();
+            showMsg('error', 'Already claimed today! Try later.');
+            return;
+        }
+        triggerMonetagAd(function() {
+            playEnjoySound(); points += 150;
+            localStorage.setItem('last_bonus_claim_time', currentTime);
+            showMsg('success', 'Daily Bonus Claimed! +150 Bamboo');
+            updateUI(); syncUserDataToFirebase();
+        });
+    }
+
+    function copyReferLink() {
+        let refLink = `https://t.me/${BOT_USERNAME}/app?startapp=${userId}`;
+        navigator.clipboard?.writeText(refLink).then(() => showMsg('success', 'Referral link copied!')).catch(() => prompt("Copy link:", refLink));
+    }
+
+    function syncUserDataToFirebase() {
+        if(!FIREBASE_DB_URL) return;
+        fetch(`${FIREBASE_DB_URL}/users/${userId}.json`, {
+            method: 'PATCH',
+            body: JSON.stringify({ userId, name: userName, avatar: userAvatar, isImg: isImageAvatar, points, refCount: totalRefers, lastUpdated: new Date().getTime() })
+        }).catch(e => {});
+    }
+
+    function loadLeaderboard() {
+        let container = document.getElementById('leaderboard-container');
+        container.innerHTML = `<p style="text-align:center; color:#64748b; font-size:0.85rem;">Loading ranks...</p>`;
+        
+        fetch(`${FIREBASE_DB_URL}/users.json`)
+        .then(res => res.json())
+        .then(data => {
+            if(!data) { container.innerHTML = `<p style="text-align:center; color:#64748b; font-size:0.85rem;">No data found.</p>`; return; }
+            let usersArray = Object.values(data).sort((a, b) => b.points - a.points);
+            let html = '';
+            usersArray.slice(0, 100).forEach((usr, index) => {
+                let badgeColor = index === 0 ? '#eab308' : index === 1 ? '#94a3b8' : index === 2 ? '#b45309' : '#f43f5e';
+                let avHtml = usr.isImg ? `<img class="list-avatar" src="${usr.avatar}">` : `<div class="list-avatar" style="display:flex;align-items:center;justify-content:center;font-size:0.9rem;">${usr.avatar || '🦁'}</div>`;
+                html += `<div class="leader-item">
+                    <div class="leader-user-info">
+                        <span style="color: ${badgeColor}; font-weight: bold; width: 22px;">#${index + 1}</span>
+                        ${avHtml}
+                        <span style="color: #f8fafc; font-weight: 500;">${usr.name || "User"}</span>
+                    </div>
+                    <span style="color: #4ade80; font-weight: bold;">${usr.points} Bamboo</span>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }).catch(() => container.innerHTML = `<p style="text-align:center; color:#f87171; font-size:0.85rem;">Failed to load.</p>`);
+    }
+
+    function sendChatMessage() {
+        let inputField = document.getElementById('chat-input');
+        let messageText = inputField.value.trim();
+        if(messageText === "") return;
+        fetch(`${FIREBASE_DB_URL}/chats.json`, {
+            method: 'POST',
+            body: JSON.stringify({ userId, name: userName, avatar: userAvatar, isImg: isImageAvatar, message: messageText, timestamp: new Date().getTime() })
+        }).then(res => { if(res.ok) { inputField.value = ""; loadLiveChat(); } });
+    }
+
+    function loadLiveChat() {
+        let container = document.getElementById('chat-messages-container');
+        fetch(`${FIREBASE_DB_URL}/chats.json`)
+        .then(res => res.json())
+        .then(data => {
+            if(!data) { container.innerHTML = `<p style="text-align:center; color:#64748b; font-size:0.8rem; margin:auto;">No messages yet.</p>`; return; }
+            let chatsArray = Object.values(data).sort((a, b) => a.timestamp - b.timestamp);
+            let html = '';
+            chatsArray.slice(-50).forEach(chat => {
+                let avContent = chat.isImg ? `<img src="${chat.avatar}" style="width:20px;height:20px;border-radius:50%;object-fit:cover;">` : `<span>${chat.avatar || '🦁'}</span>`;
+                html += `<div class="chat-msg">
+                    <div class="chat-user">${avContent} ${chat.name || "User"}</div>
+                    <div class="chat-text">${escapeHTML(chat.message)}</div>
+                </div>`;
+            });
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }).catch(() => {});
+    }
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+    }
+
+    setInterval(() => {
+        if(document.getElementById('page-chat')?.classList.contains('active')) loadLiveChat();
+    }, 5000);
+
+    function requestWithdraw() {
+        let address = document.getElementById('wallet-address').value.trim();
+        let selectedTier = parseInt(document.getElementById('withdraw-tier').value);
+        let amountText = selectedTier === 50000 ? "$3 USDT" : selectedTier === 100000 ? "$12 USDT" : selectedTier === 500000 ? "$52 USDT" : "$1000 USDT";
+
+        if (address === "") { playErrorSound(); showMsg('error', 'Please enter Binance Pay ID or Email.'); return; }
+        if (points < selectedTier) { playErrorSound(); showMsg('error', `Minimum ${selectedTier.toLocaleString()} Bamboo required!`); return; }
+
+        let oldPoints = points;
+        points -= selectedTier;
+        updateUI();
+
+        let requestDateObj = new Date();
+        let formattedDate = requestDateObj.toLocaleDateString();
+        let formattedTime = requestDateObj.toLocaleTimeString();
+        let fullDateTimeString = `${formattedDate} at ${formattedTime}`;
+
+        fetch(`${FIREBASE_DB_URL}/withdraws/${userId}.json`, {
+            method: 'PUT',
+            body: JSON.stringify({ 
+                userId, 
+                name: userName, 
+                avatar: userAvatar, 
+                address, 
+                tier: selectedTier.toLocaleString() + " Bamboo", 
+                amount: amountText, 
+                method: "Binance Pay", 
+                status: "Pending", 
+                timestamp: requestDateObj.getTime(),
+                dateTime: fullDateTimeString
+            })
+        }).then(res => {
+            if(res.ok) {
+                showMsg('success', 'Request submitted successfully!');
+                document.getElementById('wallet-address').value = '';
+                syncUserDataToFirebase();
+                switchTab('history');
+            } else {
+                points = oldPoints; updateUI(); playErrorSound(); showMsg('error', 'Failed to save request!');
+            }
+        }).catch(() => { points = oldPoints; updateUI(); playErrorSound(); showMsg('error', 'Connection error!'); });
+    }
+
+    function checkLiveWithdrawStatus() {
+        if(!FIREBASE_DB_URL) return;
+        fetch(`${FIREBASE_DB_URL}/withdraws/${userId}.json`)
+        .then(res => res.json())
+        .then(data => {
+            let historyBox = document.getElementById('history-box');
+            let noMsg = document.getElementById('no-history-msg');
+            if (data && data.status) {
+                historyBox.style.display = 'block';
+                noMsg.style.display = 'none';
+                document.getElementById('history-name').innerText = data.name || userName;
+                document.getElementById('history-id').innerText = data.address;
+                document.getElementById('history-type').innerText = data.tier;
+                document.getElementById('history-amount').innerText = data.amount;
+                document.getElementById('history-time').innerText = data.dateTime || new Date(data.timestamp).toLocaleString();
+                
+                let statusEl = document.getElementById('history-status');
+                statusEl.innerText = data.status;
+                if(data.status.toLowerCase() === "approved") {
+                    statusEl.className = "status-badge status-approved";
+                    historyBox.style.borderLeft = "4px solid #22c55e";
+                } else {
+                    statusEl.className = "status-badge status-pending";
+                    historyBox.style.borderLeft = "4px solid #eab308";
+                }
+            } else {
+                historyBox.style.display = 'none';
+                noMsg.style.display = 'block';
+            }
+        }).catch(() => {});
+    }
+
+    function showMsg(type, text) {
+        let box = document.getElementById('msg-box');
+        box.className = 'alert ' + type;
+        box.innerText = text;
+    }
+    function hideMsg() { document.getElementById('msg-box').className = 'alert'; }
+</script>
+</body>
+</html>
